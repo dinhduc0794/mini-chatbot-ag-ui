@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  backend:
+    build: 
+      context: .
+      dockerfile: backend.Dockerfile
+    container_name: nlap_agent_backend
+    ports:
+      - "8123:8123"
+    env_file:
+      - .env # Load biến môi trường chứa GOOGLE_API_KEY
+    networks:
+      - agent_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: nlap_agent_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      # Sửa lại URL để Frontend gọi sang Backend bên trong mạng nội bộ Docker
+      - LANGGRAPH_DEPLOYMENT_URL=http://backend:8123
+    depends_on:
+      - backend
+    networks:
+      - agent_network
+
+# Tạo một mạng ảo để 2 container nói chuyện được với nhau
+networks:
+  agent_network:
+    driver: bridge
